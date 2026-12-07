@@ -29,7 +29,7 @@
     "jest-environment-node": "~30.5.2",
     "jest-util": "~30.5.1",
     "jiti": "^2.7.0",
-    "jsonc-eslint-parser": "^2.1.0",
+    "jsonc-eslint-parser": "^3.3.2",
     "nx": "24.1.0",
     "orval": "^8.48.0",
     "ts-jest": "^29.4.7",
