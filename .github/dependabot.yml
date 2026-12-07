@@ -16,7 +16,7 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     ignore:
-      # @types/node follows the oldest supported Node major, not the latest.
+      # @types/node stays on the Node major the repo develops on (22), not the latest.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
     commit-message:
