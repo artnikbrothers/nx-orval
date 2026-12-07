@@ -11,7 +11,7 @@ import {
 } from '@nx/devkit';
 import { join } from 'node:path';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { apiGenerator } from './generator';
+import { apiGenerator, exportedArrayStart } from './generator';
 
 jest.mock('node:child_process', () => ({
   ...jest.requireActual<typeof import('node:child_process')>('node:child_process'),
@@ -157,6 +157,30 @@ describe('api generator', () => {
     await apiGenerator(tree, { name: 'petstore', linter: 'eslint' });
     expect(tree.read('libs/petstore/eslint.config.mjs', 'utf8')).toContain(
       "ignores: ['**/src/generated/**']",
+    );
+  });
+
+  it.each([
+    ['export default [\n  ...baseConfig\n];\n', 'export default ['],
+    ['module.exports = [\n  ...baseConfig\n];\n', 'module.exports = ['],
+    [
+      'const eslintConfig = [\n  ...baseConfig\n];\n\nexport default eslintConfig;\n',
+      'const eslintConfig = [',
+    ],
+    [
+      'const eslintConfig: Linter.Config[] = [\n  ...baseConfig\n];\nexport default eslintConfig;\n',
+      'const eslintConfig: Linter.Config[] = [',
+    ],
+    ['/*\nexport default old;\n*/\nexport default [\n  ...baseConfig\n];\n', 'export default ['],
+  ])('finds the exported array in a flat config', (source, start) => {
+    expect(exportedArrayStart(source).exec(source)?.[1]).toBe(start);
+  });
+
+  it('inserts the ignore inside a named exported array', () => {
+    const source =
+      'const eslintConfig = [\n    ...baseConfig\n];\n\nexport default eslintConfig;\n';
+    expect(source.replace(exportedArrayStart(source), '$1\n  { ignores: [] },')).toBe(
+      'const eslintConfig = [\n  { ignores: [] },\n    ...baseConfig\n];\n\nexport default eslintConfig;\n',
     );
   });
 

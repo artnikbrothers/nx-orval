@@ -412,6 +412,22 @@ const dropNxNameOverride = (tree: Tree, projectRoot: string, takenNames: Set<str
   });
 };
 
+const DIRECT_EXPORT = /(export default \[|module\.exports = \[)/;
+
+/**
+ * Start of the array a flat config exports: `export default [`, `module.exports = [`,
+ * or a top-level `const name = [` exported by `export default name` (Nx 24.1+).
+ */
+export const exportedArrayStart = (source: string): RegExp => {
+  const exportedName = /^export default ([A-Za-z_$][\w$]*);?\s*$/m.exec(source)?.[1];
+  if (!exportedName) return DIRECT_EXPORT;
+  const named = new RegExp(
+    `^(\\s*(?:const|let|var)\\s+${exportedName.replace(/\$/g, '\\$')}\\s*(?::[^=]+)?=\\s*\\[)`,
+    'm',
+  );
+  return named.test(source) ? named : DIRECT_EXPORT;
+};
+
 /** Flat ESLint config: a lone `ignores` entry is a global ignore for this project. */
 const ignoreGeneratedCodeInLint = (tree: Tree, projectRoot: string): void => {
   const configPath = ['eslint.config.mjs', 'eslint.config.cjs', 'eslint.config.js']
@@ -420,7 +436,7 @@ const ignoreGeneratedCodeInLint = (tree: Tree, projectRoot: string): void => {
   if (!configPath) return;
   const source = tree.read(configPath, 'utf8') ?? '';
   const updated = source.replace(
-    /(export default \[|module\.exports = \[)/,
+    exportedArrayStart(source),
     `$1\n  { ignores: ['**/${GENERATED_DIR}/**'] },`,
   );
   if (updated === source) {
