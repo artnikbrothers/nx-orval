@@ -9,7 +9,7 @@
     "create-nx-workspace": "24.1.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.8.0",
+    "@eslint/js": "^10.0.1",
     "@nx/eslint": "24.1.1",
     "@nx/eslint-plugin": "24.1.1",
     "@nx/jest": "24.1.1",
